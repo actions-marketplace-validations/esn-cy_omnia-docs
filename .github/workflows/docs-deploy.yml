@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: "none"
+      coverage_engine:
+        description: "Test coverage generator: none or kover"
+        required: false
+        type: string
+        default: "none"
       runner:
         description: "GitHub Actions runner (use macos-latest for KMP repos with iOS SwiftPM deps)"
         required: false
@@ -23,6 +28,11 @@ on:
         required: false
         type: string
         default: ":dokkaGeneratePublicationHtml"
+      kover_task:
+        description: "Gradle Kover HTML task when coverage_engine is kover"
+        required: false
+        type: string
+        default: ":koverHtmlReport"
       java_version:
         description: "JDK version when api_engine is dokka"
         required: false
@@ -83,7 +93,7 @@ jobs:
           java-version: ${{ inputs.java_version }}
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Cache SwiftPM downloads
         if: startsWith(inputs.runner, 'macos')
@@ -107,8 +117,46 @@ jobs:
           path: ${{ inputs.docs_dir }}/site/api
           retention-days: 1
 
+  build-kover:
+    if: inputs.coverage_engine == 'kover'
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java_version }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache SwiftPM downloads
+        if: startsWith(inputs.runner, 'macos')
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: swiftpm-${{ runner.os }}-${{ hashFiles('**/libs.versions.toml', '**/build.gradle.kts') }}
+          restore-keys: |
+            swiftpm-${{ runner.os }}-
+
+      - name: Generate Kover HTML coverage report
+        timeout-minutes: 25
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew ${{ inputs.kover_task }} --console=plain
+
+      - name: Upload Kover coverage artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: kover-coverage
+          path: ${{ inputs.docs_dir }}/site/coverage
+          retention-days: 1
+
   deploy:
-    needs: [build-dokka]
+    needs: [build-dokka, build-kover]
     if: ${{ !failure() && !cancelled() }}
     environment:
       name: github-pages
@@ -162,7 +210,8 @@ jobs:
             --repo-root "${{ github.workspace }}" \
             --base-config "${{ github.workspace }}/.omnia-docs/templates/zensical.base.toml" \
             --default-logo "${{ github.workspace }}/.omnia-docs/assets/images/logo.svg" \
-            --api-engine "${{ inputs.api_engine }}"
+            --api-engine "${{ inputs.api_engine }}" \
+            --coverage-engine "${{ inputs.coverage_engine }}"
           zensical build -f .zensical.build.toml --clean
 
       - name: Set up PHP
@@ -186,6 +235,13 @@ jobs:
         with:
           name: dokka-api
           path: ${{ inputs.docs_dir }}/site/api
+
+      - name: Download Kover Coverage artifact
+        if: inputs.coverage_engine == 'kover'
+        uses: actions/download-artifact@v8
+        with:
+          name: kover-coverage
+          path: ${{ inputs.docs_dir }}/site/coverage
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5

@@ -213,7 +213,7 @@ def _format_dokka_ref(symbol: str, base_url: str) -> tuple[str, str]:
         label = f"{simple}.{member}"
         href = f"{base_url}{module}{pkg}/{_dokka_slug(simple)}/{_dokka_slug(clean_member)}.html"
     elif is_function or (simple and simple[0].islower()):
-        label = rest
+        label = f"{simple}()" if is_function else (simple or clean_rest)
         href = f"{base_url}{module}{pkg}/{_dokka_slug(simple)}.html"
     else:
         label = simple or clean_rest
@@ -358,8 +358,10 @@ def build_config(
     output_path: Path,
     content_dir: Path,
     api_engine: str,
+    coverage_engine: str = "none",
     base_config_path: Path | None = None,
     api_url_override: str | None = None,
+    coverage_url_override: str | None = None,
 ) -> None:
     raw_toml = config_path.read_text(encoding="utf-8")
     parsed = tomllib.loads(raw_toml)
@@ -377,6 +379,7 @@ def build_config(
 
     site_url = project.get("site_url", "https://omnia.esncy.org/").rstrip("/") + "/"
     api_url = api_url_override or f"{site_url}api/"
+    coverage_url = coverage_url_override or f"{site_url}coverage/"
 
     nav_entries: list[str] = []
     if (content_dir / "index.md").exists():
@@ -407,6 +410,9 @@ def build_config(
 
     if api_engine != "none":
         nav_entries.append(f'  {{ "API Reference" = "{escape_toml(api_url)}" }},')
+
+    if coverage_engine != "none":
+        nav_entries.append(f'  {{ "Test Coverage" = "{escape_toml(coverage_url)}" }},')
 
     nav_block = "nav = [\n" + "\n".join(nav_entries) + "\n]\n"
     updated_toml = re.sub(
@@ -445,6 +451,18 @@ def main() -> None:
         default=None,
         help="Override the API Reference nav URL (e.g. /api/ for local preview)",
     )
+    parser.add_argument(
+        "--coverage-engine",
+        choices=("none", "kover"),
+        default="none",
+        help="Test coverage generator used by this repository",
+    )
+    parser.add_argument(
+        "--coverage-url",
+        type=str,
+        default=None,
+        help="Override the Test Coverage nav URL (e.g. /coverage/ for local preview)",
+    )
     args = parser.parse_args()
 
     parsed = tomllib.loads(args.config.read_text(encoding="utf-8"))
@@ -453,6 +471,7 @@ def main() -> None:
     site_name = project.get("site_name", "Omnia")
     repo_url = project.get("repo_url", "")
     api_url = args.api_url or f"{site_url}api/"
+    coverage_url = args.coverage_url or f"{site_url}coverage/"
 
     copy_wiki_to_docs(args.wiki_dir, args.content_dir, args.repo_root, args.default_logo)
     if repo_url:
@@ -465,8 +484,10 @@ def main() -> None:
         output_path=args.output_config,
         content_dir=args.content_dir,
         api_engine=args.api_engine,
+        coverage_engine=args.coverage_engine,
         base_config_path=args.base_config,
         api_url_override=api_url,
+        coverage_url_override=coverage_url,
     )
 
 
