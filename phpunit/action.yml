@@ -1,0 +1,126 @@
+name: "Omnia Docs - Build PHPUnit Coverage"
+author: "ESN Cyprus"
+description: "Run PHPUnit HTML code coverage and upload the report as an artefact for Omnia Docs."
+
+inputs:
+  php_version:
+    description: "PHP version to install"
+    required: false
+    default: "8.3"
+  extensions:
+    description: "Comma-separated PHP extensions for shivammathur/setup-php"
+    required: false
+    default: "dom, gd, iconv, intl, json, mbstring, openssl, pdo, simplexml, xml, fileinfo"
+  coverage_driver:
+    description: "PHP coverage driver for shivammathur/setup-php (xdebug or pcov)"
+    required: false
+    default: "xdebug"
+  config:
+    description: "Path to PHPUnit XML configuration file"
+    required: false
+    default: "phpunit.xml"
+  phpunit_bin:
+    description: "Path to the PHPUnit executable"
+    required: false
+    default: "./vendor/bin/phpunit"
+  output_dir:
+    description: "Directory where PHPUnit writes the HTML coverage report"
+    required: false
+    default: "reports/coverage"
+  artifact_name:
+    description: "Artefact name to upload when upload_artifact is true"
+    required: false
+    default: "phpunit-coverage"
+  upload_artifact:
+    description: "Whether to upload output_dir as a workflow artefact"
+    required: false
+    default: "true"
+  retention_days:
+    description: "Artefact retention period in days"
+    required: false
+    default: "1"
+  install_deps:
+    description: "Whether to cache and install Composer dependencies before running PHPUnit"
+    required: false
+    default: "true"
+  composer_args:
+    description: "Arguments passed to composer install when install_deps is true"
+    required: false
+    default: "--prefer-dist --no-progress --no-interaction"
+  args:
+    description: "Optional extra CLI arguments passed to PHPUnit"
+    required: false
+    default: ""
+
+outputs:
+  artifact_name:
+    description: "Name of the uploaded PHPUnit coverage artefact"
+    value: ${{ inputs.artifact_name }}
+  output_dir:
+    description: "Path to the generated PHPUnit HTML coverage report"
+    value: ${{ inputs.output_dir }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ inputs.php_version }}
+        extensions: ${{ inputs.extensions }}
+        coverage: ${{ inputs.coverage_driver }}
+        tools: composer:v2
+
+    - name: Get Composer cache directory
+      id: composer-cache
+      if: inputs.install_deps == 'true'
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Composer dependencies
+      if: inputs.install_deps == 'true'
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-composer-php${{ inputs.php_version }}-${{ hashFiles('**/composer.lock', '**/composer.json') }}
+        restore-keys: |
+          ${{ runner.os }}-composer-php${{ inputs.php_version }}-
+          ${{ runner.os }}-composer-
+
+    - name: Install Composer dependencies
+      if: inputs.install_deps == 'true'
+      shell: bash
+      env:
+        COMPOSER_ARGS: ${{ inputs.composer_args }}
+      run: |
+        # shellcheck disable=SC2086
+        composer install $COMPOSER_ARGS
+
+    - name: Run PHPUnit HTML coverage report
+      shell: bash
+      env:
+        XDEBUG_MODE: coverage
+        PHPUNIT_BIN: ${{ inputs.phpunit_bin }}
+        PHPUNIT_CONFIG: ${{ inputs.config }}
+        OUTPUT_DIR: ${{ inputs.output_dir }}
+        PHPUNIT_ARGS: ${{ inputs.args }}
+      run: |
+        CMD=("$PHPUNIT_BIN")
+        if [ -n "$PHPUNIT_CONFIG" ] && [ -f "$PHPUNIT_CONFIG" ]; then
+          CMD+=(-c "$PHPUNIT_CONFIG")
+        fi
+        CMD+=(--coverage-html "$OUTPUT_DIR")
+        if [ -n "$PHPUNIT_ARGS" ]; then
+          # shellcheck disable=SC2086
+          "${CMD[@]}" $PHPUNIT_ARGS
+        else
+          "${CMD[@]}"
+        fi
+
+    - name: Upload PHPUnit coverage artefact
+      if: inputs.upload_artifact == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: ${{ inputs.output_dir }}
+        retention-days: ${{ inputs.retention_days }}

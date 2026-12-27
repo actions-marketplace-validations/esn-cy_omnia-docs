@@ -462,7 +462,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--coverage-engine",
-        choices=("none", "kover"),
+        choices=("none", "kover", "phpunit"),
         default="none",
         help="Test coverage generator used by this repository",
     )

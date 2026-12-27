@@ -15,9 +15,10 @@ All actions are versioned together under the same release tags (`@v1`):
 
 | Action | Documentation | Description |
 |:-------|:--------------|:------------|
-| `esn-cy/omnia-docs@v1` | [Root Action](#quick-start-github-action) | Builds the Zensical site from GitHub Wiki, merges PHPDoc/Dokka/Kover artefacts, and optionally deploys to GitHub Pages. |
+| `esn-cy/omnia-docs@v1` | [Root Action](#quick-start-github-action) | Builds the Zensical site from GitHub Wiki, merges PHPDoc/Dokka/Kover/PHPUnit artefacts, and optionally deploys to GitHub Pages. |
 | `esn-cy/omnia-docs/detect-runner@v1` | [detect-runner/README.md](detect-runner/README.md) | Scans for SwiftPM or CocoaPods usage and outputs `macos-latest` or `ubuntu-latest` for Dokka/Kover jobs. |
 | `esn-cy/omnia-docs/phpdoc@v1` | [phpdoc/README.md](phpdoc/README.md) | Sets up PHP, runs phpDocumentor, and uploads the `phpdoc-api` artefact. |
+| `esn-cy/omnia-docs/phpunit@v1` | [phpunit/README.md](phpunit/README.md) | Sets up PHP with Xdebug/PCOV, installs Composer deps, runs PHPUnit HTML coverage, and uploads the `phpunit-coverage` artefact. |
 | `esn-cy/omnia-docs/dokka@v1` | [dokka/README.md](dokka/README.md) | Sets up Java & Gradle (with macOS SwiftPM caching), runs Dokka, and uploads the `dokka-api` artefact. |
 | `esn-cy/omnia-docs/kover@v1` | [kover/README.md](kover/README.md) | Sets up Java & Gradle (with macOS SwiftPM caching), runs Kover, and uploads the `kover-coverage` artefact. |
 | `esn-cy/omnia-docs/hub@v1` | [hub/README.md](hub/README.md) | Scans public GitHub Pages repos in an organisation and generates a documentation hub landing page. |
@@ -122,10 +123,10 @@ jobs:
         run: ls -la "${{ steps.docs.outputs.site_dir }}"
 ```
 
-#### PHP + PHPDoc
+#### PHP + PHPDoc + PHPUnit Coverage
 
-Place a `phpdoc.dist.xml` in your `docs/` directory, run `esn-cy/omnia-docs/phpdoc@v1`, and let
-`esn-cy/omnia-docs@v1` automatically merge the `phpdoc-api` artefact:
+Place a `phpdoc.dist.xml` in your `docs/` directory and run `esn-cy/omnia-docs/phpdoc@v1` and
+`esn-cy/omnia-docs/phpunit@v1` in parallel, then let `esn-cy/omnia-docs@v1` automatically merge both artefacts:
 
 ```yaml
 jobs:
@@ -135,8 +136,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: esn-cy/omnia-docs/phpdoc@v1
 
+  build-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: esn-cy/omnia-docs/phpunit@v1
+
   deploy:
-    needs: [build-phpdoc]
+    needs: [build-phpdoc, build-coverage]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -149,6 +156,7 @@ jobs:
         uses: esn-cy/omnia-docs@v1
         with:
           api_engine: phpdoc
+          coverage_engine: phpunit
           deploy: true
 ```
 
@@ -269,11 +277,11 @@ jobs:
 |:------------------|:-------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------|
 | `docs_dir`        | `docs`                                                                   | Directory containing `zensical.toml`.                                                            |
 | `api_engine`      | `none`                                                                   | API reference engine: `none`, `phpdoc`, or `dokka`.                                              |
-| `coverage_engine` | `none`                                                                   | Test coverage engine: `none` or `kover`.                                                         |
+| `coverage_engine` | `none`                                                                   | Test coverage engine: `none`, `kover`, or `phpunit`.                                             |
 | `api_dir`         | `""`                                                                     | Optional local path to pre-built API reference files to copy into `<docs_dir>/site/api`.         |
 | `api_artifact`    | `""`                                                                     | Artefact name to auto-download into `<docs_dir>/site/api` (defaults to `dokka-api` or `phpdoc-api`; set to `none` to skip). |
 | `coverage_dir`    | `""`                                                                     | Optional local path to pre-built coverage report files to copy into `<docs_dir>/site/coverage`.  |
-| `coverage_artifact` | `kover-coverage`                                                       | Artefact name to auto-download into `<docs_dir>/site/coverage` when `coverage_engine` is `kover` and `coverage_dir` is empty (set to `none` to skip). |
+| `coverage_artifact` | `""`                                                                   | Artefact name to auto-download into `<docs_dir>/site/coverage` (defaults to `kover-coverage` or `phpunit-coverage`; set to `none` to skip). |
 | `python_version`  | `3.13`                                                                   | Python version for Zensical.                                                                     |
 | `default_logo`    | `""`                                                                     | Optional fallback SVG logo path if the repository has no `assets/images/logo.svg`.               |
 | `clone_wiki`      | `true`                                                                   | Whether to clone the caller repository's GitHub Wiki into `<docs_dir>/.wiki`.                    |
@@ -299,6 +307,12 @@ See [detect-runner/README.md](detect-runner/README.md) for inputs and outputs.
 
 Sets up PHP with the required extensions, runs phpDocumentor, and uploads the `phpdoc-api` artefact automatically
 picked up by `esn-cy/omnia-docs@v1`. See [phpdoc/README.md](phpdoc/README.md) for inputs and outputs.
+
+### `phpunit`
+
+Sets up PHP with Xdebug or PCOV, caches and installs Composer dependencies, runs PHPUnit HTML code coverage, and uploads
+the `phpunit-coverage` artefact automatically picked up by `esn-cy/omnia-docs@v1`. See
+[phpunit/README.md](phpunit/README.md) for inputs and outputs.
 
 ### `dokka`
 

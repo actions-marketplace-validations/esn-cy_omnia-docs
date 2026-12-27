@@ -35,6 +35,7 @@ jobs:
               pathlib.Path('hub/action.yml'),
               pathlib.Path('kover/action.yml'),
               pathlib.Path('phpdoc/action.yml'),
+              pathlib.Path('phpunit/action.yml'),
           ]
           for p in [*action_files, *pathlib.Path('.github/workflows').glob('*.yml')]:
               data = yaml.safe_load(p.read_text(encoding='utf-8'))
