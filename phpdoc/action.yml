@@ -1,0 +1,77 @@
+name: "Omnia Docs - Build PHPDoc"
+author: "ESN Cyprus"
+description: "Generate phpDocumentor HTML API documentation and upload it as an artefact for Omnia Docs."
+
+inputs:
+  docs_dir:
+    description: "Directory containing phpdoc.dist.xml"
+    required: false
+    default: "docs"
+  php_version:
+    description: "PHP version to install"
+    required: false
+    default: "8.3"
+  extensions:
+    description: "Comma-separated PHP extensions for shivammathur/setup-php"
+    required: false
+    default: "dom, iconv, mbstring, xml, intl, fileinfo"
+  output_dir:
+    description: "Path where phpDocumentor writes its HTML output"
+    required: false
+    default: "docs/site/api"
+  artifact_name:
+    description: "Artefact name to upload when upload_artifact is true"
+    required: false
+    default: "phpdoc-api"
+  upload_artifact:
+    description: "Whether to upload output_dir as a workflow artefact"
+    required: false
+    default: "true"
+  retention_days:
+    description: "Artefact retention period in days"
+    required: false
+    default: "1"
+  args:
+    description: "Optional extra CLI arguments passed to phpdoc.phar"
+    required: false
+    default: ""
+
+outputs:
+  artifact_name:
+    description: "Name of the uploaded PHPDoc artefact"
+    value: ${{ inputs.artifact_name }}
+  output_dir:
+    description: "Path to the generated PHPDoc HTML output"
+    value: ${{ inputs.output_dir }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ inputs.php_version }}
+        extensions: ${{ inputs.extensions }}
+        coverage: none
+
+    - name: Generate PHPDoc API reference
+      shell: bash
+      working-directory: ${{ inputs.docs_dir }}
+      env:
+        PHPDOC_ARGS: ${{ inputs.args }}
+      run: |
+        curl -fsSL https://phpdoc.org/phpDocumentor.phar -o phpdoc.phar
+        if [ -n "$PHPDOC_ARGS" ]; then
+          # shellcheck disable=SC2086
+          php phpdoc.phar $PHPDOC_ARGS
+        else
+          php phpdoc.phar
+        fi
+
+    - name: Upload PHPDoc API artefact
+      if: inputs.upload_artifact == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: ${{ inputs.output_dir }}
+        retention-days: ${{ inputs.retention_days }}

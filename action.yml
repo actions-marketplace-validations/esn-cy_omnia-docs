@@ -1,0 +1,166 @@
+name: "Omnia Docs"
+author: "ESN Cyprus"
+description: "Build and deploy Zensical docs from GitHub Wikis with optional PHPDoc, Dokka, and Kover coverage integration."
+
+branding:
+  icon: "book-open"
+  color: "purple"
+
+inputs:
+  docs_dir:
+    description: "Directory containing zensical.toml"
+    required: false
+    default: "docs"
+  api_engine:
+    description: "API reference engine: none, phpdoc, or dokka"
+    required: false
+    default: "none"
+  coverage_engine:
+    description: "Test coverage engine: none or kover"
+    required: false
+    default: "none"
+  api_dir:
+    description: "Optional local path to pre-built API reference files to copy into <docs_dir>/site/api"
+    required: false
+    default: ""
+  api_artifact:
+    description: "Artefact name to download into <docs_dir>/site/api when api_engine is dokka or phpdoc and api_dir is empty (defaults to dokka-api or phpdoc-api; set to 'none' to skip)"
+    required: false
+    default: ""
+  coverage_dir:
+    description: "Optional local path to pre-built coverage report files to copy into <docs_dir>/site/coverage"
+    required: false
+    default: ""
+  coverage_artifact:
+    description: "Artefact name to download into <docs_dir>/site/coverage when coverage_engine is kover and coverage_dir is empty (set to 'none' to skip)"
+    required: false
+    default: "kover-coverage"
+  python_version:
+    description: "Python version to install for Zensical"
+    required: false
+    default: "3.13"
+  default_logo:
+    description: "Optional fallback SVG logo path when the repository has no assets/images/logo.svg"
+    required: false
+    default: ""
+  clone_wiki:
+    description: "Whether to clone the caller repository's GitHub Wiki into <docs_dir>/.wiki"
+    required: false
+    default: "true"
+  token:
+    description: "GitHub token used to clone the repository's GitHub Wiki"
+    required: false
+    default: ${{ github.token }}
+  deploy:
+    description: "Whether to upload the GitHub Pages artifact and deploy directly to GitHub Pages"
+    required: false
+    default: "false"
+
+outputs:
+  site_dir:
+    description: "Path to the built static site directory (<docs_dir>/site)"
+    value: ${{ steps.set-outputs.outputs.site_dir }}
+  page_url:
+    description: "Deployed GitHub Pages URL (populated when deploy is true)"
+    value: ${{ steps.deployment.outputs.page_url }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Configure GitHub Pages
+      if: inputs.deploy == 'true'
+      uses: actions/configure-pages@v6
+
+    - name: Clone GitHub Wiki
+      if: inputs.clone_wiki == 'true'
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        DOCS_DIR: ${{ inputs.docs_dir }}
+      run: |
+        git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "${DOCS_DIR}/.wiki" || true
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Install Zensical
+      shell: bash
+      run: pip install zensical
+
+    - name: Prepare Wiki docs and build Zensical site
+      shell: bash
+      working-directory: ${{ inputs.docs_dir }}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        WORKSPACE_PATH: ${{ github.workspace }}
+        API_ENGINE: ${{ inputs.api_engine }}
+        COVERAGE_ENGINE: ${{ inputs.coverage_engine }}
+        DEFAULT_LOGO: ${{ inputs.default_logo }}
+      run: |
+        PREPARE_ARGS=(
+          --repo-root "$WORKSPACE_PATH"
+          --base-config "${ACTION_PATH}/templates/zensical.base.toml"
+          --api-engine "$API_ENGINE"
+          --coverage-engine "$COVERAGE_ENGINE"
+        )
+        if [ -n "$DEFAULT_LOGO" ]; then
+          PREPARE_ARGS+=(--default-logo "$DEFAULT_LOGO")
+        fi
+
+        python "${ACTION_PATH}/scripts/prepare_wiki.py" "${PREPARE_ARGS[@]}"
+        zensical build -f .zensical.build.toml --clean
+
+    - name: Download API reference artefact
+      if: inputs.api_engine != 'none' && inputs.api_dir == '' && inputs.api_artifact != 'none'
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.api_artifact || (inputs.api_engine == 'phpdoc' && 'phpdoc-api' || 'dokka-api') }}
+        path: ${{ inputs.docs_dir }}/site/api
+
+    - name: Copy pre-built API reference
+      if: inputs.api_dir != ''
+      shell: bash
+      env:
+        API_DIR: ${{ inputs.api_dir }}
+        DOCS_DIR: ${{ inputs.docs_dir }}
+      run: |
+        mkdir -p "${DOCS_DIR}/site/api"
+        cp -R "${API_DIR}/." "${DOCS_DIR}/site/api/"
+
+    - name: Download Kover coverage artefact
+      if: inputs.coverage_engine == 'kover' && inputs.coverage_dir == '' && inputs.coverage_artifact != '' && inputs.coverage_artifact != 'none'
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.coverage_artifact }}
+        path: ${{ inputs.docs_dir }}/site/coverage
+
+    - name: Copy pre-built coverage report
+      if: inputs.coverage_dir != ''
+      shell: bash
+      env:
+        COVERAGE_DIR: ${{ inputs.coverage_dir }}
+        DOCS_DIR: ${{ inputs.docs_dir }}
+      run: |
+        mkdir -p "${DOCS_DIR}/site/coverage"
+        cp -R "${COVERAGE_DIR}/." "${DOCS_DIR}/site/coverage/"
+
+    - name: Set outputs
+      id: set-outputs
+      shell: bash
+      env:
+        DOCS_DIR: ${{ inputs.docs_dir }}
+      run: |
+        echo "site_dir=${DOCS_DIR}/site" >> "$GITHUB_OUTPUT"
+
+    - name: Upload GitHub Pages artifact
+      if: inputs.deploy == 'true'
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: ${{ inputs.docs_dir }}/site
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      if: inputs.deploy == 'true'
+      uses: actions/deploy-pages@v5

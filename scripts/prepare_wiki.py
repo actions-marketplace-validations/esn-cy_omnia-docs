@@ -371,13 +371,22 @@ def build_config(
     combined_toml = raw_toml
     if base_config_path and base_config_path.exists():
         if "theme" not in project and "markdown_extensions" not in project:
-            combined_toml = raw_toml.rstrip() + "\n\n" + base_config_path.read_text(encoding="utf-8")
+            base_toml = base_config_path.read_text(encoding="utf-8")
+            if not (content_dir / "assets/images/logo.svg").exists():
+                base_toml = re.sub(
+                    r'^(?:favicon|logo)\s*=\s*"assets/images/logo\.svg"\s*\n',
+                    "",
+                    base_toml,
+                    flags=re.MULTILINE,
+                )
+            combined_toml = raw_toml.rstrip() + "\n\n" + base_toml
 
     if "nav" in project:
         output_path.write_text(combined_toml, encoding="utf-8")
         return
 
-    site_url = project.get("site_url", "https://omnia.esncy.org/").rstrip("/") + "/"
+    raw_site_url = str(project.get("site_url", "")).strip()
+    site_url = raw_site_url.rstrip("/") + "/" if raw_site_url else "/"
     api_url = api_url_override or f"{site_url}api/"
     coverage_url = coverage_url_override or f"{site_url}coverage/"
 
@@ -467,8 +476,9 @@ def main() -> None:
 
     parsed = tomllib.loads(args.config.read_text(encoding="utf-8"))
     project = parsed.get("project", {})
-    site_url = project.get("site_url", "https://omnia.esncy.org/").rstrip("/") + "/"
-    site_name = project.get("site_name", "Omnia")
+    raw_site_url = str(project.get("site_url", "")).strip()
+    site_url = raw_site_url.rstrip("/") + "/" if raw_site_url else "/"
+    site_name = str(project.get("site_name", "")).strip() or args.repo_root.resolve().name or "Project"
     repo_url = project.get("repo_url", "")
     api_url = args.api_url or f"{site_url}api/"
     coverage_url = args.coverage_url or f"{site_url}coverage/"

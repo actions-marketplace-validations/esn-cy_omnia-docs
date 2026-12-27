@@ -1,0 +1,65 @@
+name: "Omnia Docs - Generate Hub"
+author: "ESN Cyprus"
+description: "Generate a Zensical documentation hub landing page listing public GitHub Pages repositories in an organisation."
+
+inputs:
+  org:
+    description: "GitHub organisation to scan (defaults to repository owner)"
+    required: false
+    default: ""
+  domain:
+    description: "Root docs domain for fallback project URLs (defaults to <org>.github.io)"
+    required: false
+    default: ""
+  docs_dir:
+    description: "Directory containing zensical.toml where the hub Markdown and fetched logos are written"
+    required: false
+    default: "docs"
+  output:
+    description: "Output Markdown path relative to docs_dir"
+    required: false
+    default: ".wiki/Home.md"
+  title:
+    description: "Page heading for the generated hub"
+    required: false
+    default: "Documentation Hub"
+  intro:
+    description: "Introductory paragraph for the generated hub"
+    required: false
+    default: "Browse documentation and API references for all published projects."
+  token:
+    description: "GitHub token used to query the GitHub API"
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  output_file:
+    description: "Path to the generated hub Markdown file (<docs_dir>/<output>)"
+    value: ${{ steps.generate.outputs.output_file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Generate documentation hub page
+      id: generate
+      shell: bash
+      working-directory: ${{ inputs.docs_dir }}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        REPO_OWNER: ${{ github.repository_owner }}
+        DOCS_DIR: ${{ inputs.docs_dir }}
+        HUB_ORG: ${{ inputs.org }}
+        HUB_DOMAIN: ${{ inputs.domain }}
+        HUB_OUTPUT: ${{ inputs.output }}
+        HUB_TITLE: ${{ inputs.title }}
+        HUB_INTRO: ${{ inputs.intro }}
+      run: |
+        TARGET_ORG="${HUB_ORG:-$REPO_OWNER}"
+        python3 "${ACTION_PATH}/../scripts/generate_hub.py" \
+          --org "$TARGET_ORG" \
+          --root-domain "$HUB_DOMAIN" \
+          --title "$HUB_TITLE" \
+          --intro "$HUB_INTRO" \
+          --output "$HUB_OUTPUT"
+        echo "output_file=${DOCS_DIR}/${HUB_OUTPUT}" >> "$GITHUB_OUTPUT"

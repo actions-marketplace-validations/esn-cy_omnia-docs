@@ -1,0 +1,85 @@
+name: "Omnia Docs - Build Kover"
+author: "ESN Cyprus"
+description: "Generate a Kover HTML test coverage report with Gradle and upload it as an artifact for Omnia Docs."
+
+inputs:
+  task:
+    description: "Gradle Kover HTML task to run"
+    required: false
+    default: ":koverHtmlReport"
+  java_version:
+    description: "JDK version to install"
+    required: false
+    default: "21"
+  java_distribution:
+    description: "JDK distribution for actions/setup-java"
+    required: false
+    default: "temurin"
+  output_dir:
+    description: "Path where Kover writes its HTML report"
+    required: false
+    default: "docs/site/coverage"
+  artifact_name:
+    description: "Artifact name to upload when upload_artifact is true"
+    required: false
+    default: "kover-coverage"
+  upload_artifact:
+    description: "Whether to upload output_dir as a workflow artifact"
+    required: false
+    default: "true"
+  retention_days:
+    description: "Artifact retention period in days"
+    required: false
+    default: "1"
+  cache_swiftpm:
+    description: "Cache SwiftPM downloads when running on macOS runners"
+    required: false
+    default: "true"
+  token:
+    description: "GitHub token exposed as GITHUB_TOKEN during the Gradle build"
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  artifact_name:
+    description: "Name of the uploaded Kover artifact"
+    value: ${{ inputs.artifact_name }}
+  output_dir:
+    description: "Path to the generated Kover HTML report"
+    value: ${{ inputs.output_dir }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: ${{ inputs.java_distribution }}
+        java-version: ${{ inputs.java_version }}
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
+
+    - name: Cache SwiftPM downloads
+      if: runner.os == 'macOS' && inputs.cache_swiftpm == 'true'
+      uses: actions/cache@v6
+      with:
+        path: ~/Library/Caches/org.swift.swiftpm
+        key: swiftpm-${{ runner.os }}-${{ hashFiles('**/libs.versions.toml', '**/build.gradle.kts') }}
+        restore-keys: |
+          swiftpm-${{ runner.os }}-
+
+    - name: Generate Kover HTML coverage report
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        KOVER_TASK: ${{ inputs.task }}
+      run: ./gradlew "$KOVER_TASK" --console=plain
+
+    - name: Upload Kover coverage artifact
+      if: inputs.upload_artifact == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: ${{ inputs.output_dir }}
+        retention-days: ${{ inputs.retention_days }}

@@ -100,7 +100,8 @@ def discover_projects(
 
             title = meta.get("site_name") or name.replace("-", " ").replace("_", " ").title()
             description = meta.get("site_description") or (repo.get("description") or "").strip()
-            docs_url = meta.get("site_url") or f"https://{root_domain}/{name}/"
+            fallback_domain = root_domain.strip().rstrip("/") or f"{org.lower()}.github.io"
+            docs_url = meta.get("site_url") or f"https://{fallback_domain}/{name}/"
 
             projects.append({
                 "name": name,
@@ -187,7 +188,11 @@ def render_hub_markdown(title: str, intro: str, projects: list[dict[str, str]]) 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate a Zensical hub index from GitHub org Pages repos.")
     parser.add_argument("--org", required=True, help="GitHub organization name (e.g. esn-cy)")
-    parser.add_argument("--root-domain", required=True, help="Root docs domain (e.g. docs.esncy.org)")
+    parser.add_argument(
+        "--root-domain",
+        default="",
+        help="Root docs domain for fallback project URLs (defaults to <org>.github.io)",
+    )
     parser.add_argument("--output", type=Path, default=Path(".wiki/Home.md"), help="Output Markdown path")
     parser.add_argument("--title", default="Documentation Hub", help="Page heading")
     parser.add_argument(
