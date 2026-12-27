@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile scripts/prepare_wiki.py scripts/generate_hub.py scripts/detect_runner.py
+
+      - name: Validate action.yml and workflow YAML
+        run: |
+          pip install pyyaml
+          python -c "
+          import pathlib, yaml
+          action_files = [
+              pathlib.Path('action.yml'),
+              pathlib.Path('detect-runner/action.yml'),
+              pathlib.Path('dokka/action.yml'),
+              pathlib.Path('hub/action.yml'),
+              pathlib.Path('kover/action.yml'),
+              pathlib.Path('phpdoc/action.yml'),
+          ]
+          for p in [*action_files, *pathlib.Path('.github/workflows').glob('*.yml')]:
+              data = yaml.safe_load(p.read_text(encoding='utf-8'))
+              assert isinstance(data, dict), f'{p} did not parse as mapping'
+              print(f'Valid YAML: {p}')
+          action = yaml.safe_load(pathlib.Path('action.yml').read_text(encoding='utf-8'))
+          assert len(action['description']) <= 125, 'action.yml description exceeds 125 chars'
+          assert 'branding' in action and 'icon' in action['branding'] and 'color' in action['branding']
+          "
+
+      - name: Create smoke-test fixture
+        run: |
+          mkdir -p /tmp/omnia-docs-smoke/docs/.wiki
+          cat <<'EOF' > /tmp/omnia-docs-smoke/docs/zensical.toml
+          [project]
+          site_name = "Smoke Test Docs"
+          site_description = "Smoke test site for Omnia Docs action."
+          EOF
+          cat <<'EOF' > /tmp/omnia-docs-smoke/docs/.wiki/Home.md
+          # Welcome
+
+          > [!NOTE]
+          > Smoke test alert conversion.
+
+          See [[Guide]] for more.
+          EOF
+          cat <<'EOF' > /tmp/omnia-docs-smoke/docs/.wiki/Guide.md
+          # Guide
+
+          Hello from the smoke test guide.
+          EOF
+
+      - name: Run local composite action
+        id: build
+        uses: ./
+        with:
+          docs_dir: /tmp/omnia-docs-smoke/docs
+          clone_wiki: "false"
+          deploy: "false"
+
+      - name: Verify built site output
+        run: |
+          test -f "${{ steps.build.outputs.site_dir }}/index.html"
+          test -f "${{ steps.build.outputs.site_dir }}/Guide/index.html"
+
+      - name: Test detect-runner sub-action
+        id: detect
+        uses: ./detect-runner
+
+      - name: Verify detect-runner output
+        run: |
+          test "${{ steps.detect.outputs.runner }}" = "ubuntu-latest"
+          test "${{ steps.detect.outputs.uses_spm }}" = "false"
+          test "${{ steps.detect.outputs.uses_cocoapods }}" = "false"
