@@ -1,70 +1,237 @@
 <!--suppress HtmlDeprecatedAttribute -->
 <h1 align="center">
-    <img src="./assets/images/logo.svg" width="200" alt="Omnia Logo"/><br>
+    <img src="./assets/images/logo.svg" width="200" alt="Omnia Docs Logo"/><br>
     Omnia Docs
 </h1>
 
-**Omnia Docs** (`esn-cy/omnia-docs`) is the centralised documentation pipeline for ESN Cyprus repositories. It provides
-a reusable GitHub Actions workflow, shared Zensical theme defaults, a GitHub Wiki preprocessor, and an automated
-documentation hub generator for PHP/Drupal, Kotlin Multiplatform, and Wiki-only projects.
+<p align="center">
+    Build and deploy <a href="https://zensical.org/">Zensical</a> documentation sites from GitHub Wikis, with optional
+    PHPDoc / Dokka API references, Kover test coverage reports, and automatic organisation documentation hub generation.
+</p>
 
-All project documentation is published under `https://docs.esncy.org/<repo-name>/` via GitHub Pages, with the root hub
-hosted at [docs.esncy.org](https://docs.esncy.org/).
+## Actions in This Repository
 
-## Components
+All actions are versioned together under the same release tags (`@v1`):
 
-* **Reusable Deploy Workflow ([docs-deploy.yml](.github/workflows/docs-deploy.yml))**: Clones the caller repository's
-  GitHub Wiki, merges shared Zensical defaults, builds the static site, optionally runs concurrent API reference
-  (`dokka` or `phpdoc`) and test coverage (`kover`) jobs, and deploys everything together to GitHub Pages.
-* **Wiki Preprocessor ([prepare_wiki.py](scripts/prepare_wiki.py))**:
-  * Converts GitHub Wiki Markdown (`Home.md` → `index.md`, falling back to `README.md` when no Wiki exists),
-    `[[WikiLink]]` / relative Markdown links, and GitHub blockquote alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
-    `> [!WARNING]`, `> [!CAUTION]`) into Zensical admonitions.
-  * Expands invisible `<!-- api-ref -->` blocks into Zensical `API Reference` admonitions.
-  * Automatically generates a `Changelog.md` page from git release tags and commit history whenever `repo_url` is set.
-  * Builds the navigation tree (`Home`, top-level pages, `User Manual`, `Developer Guide`, other sections, `Changelog`,
-    `API Reference`, and `Test Coverage`) unless the caller defines a custom `nav`.
-  * Automatically falls back to the default Omnia logo if a project does not supply its own.
-* **Hub Generator ([generate_hub.py](scripts/generate_hub.py))**: Scans public organisation repositories with GitHub
-  Pages enabled and a `docs/zensical.toml` file, fetches each project's metadata and logo (`assets/images/logo.svg`),
-  and builds a clean card directory for the root hub at `docs.esncy.org`.
-* **Hub Rebuild Trigger ([trigger-hub.yml](.github/workflows/trigger-hub.yml))**: Automatically dispatches a rebuild of
-  `esn-cy/esn-cy.github.io` whenever shared pipeline scripts, templates, or the default logo change on `master`.
-* **Shared Theme Defaults ([zensical.base.toml](templates/zensical.base.toml))**: Applies consistent Omnia branding,
-  typography (`Lato` + `JetBrains Mono`), light/dark colour palettes, and Markdown extensions unless overridden by the
-  caller repository.
+| Action | Documentation | Description |
+|:-------|:--------------|:------------|
+| `esn-cy/omnia-docs@v1` | [Root Action](#quick-start-github-action) | Builds the Zensical site from GitHub Wiki, merges PHPDoc/Dokka/Kover artefacts, and optionally deploys to GitHub Pages. |
+| `esn-cy/omnia-docs/detect-runner@v1` | [detect-runner/README.md](detect-runner/README.md) | Scans for SwiftPM or CocoaPods usage and outputs `macos-latest` or `ubuntu-latest` for Dokka/Kover jobs. |
+| `esn-cy/omnia-docs/phpdoc@v1` | [phpdoc/README.md](phpdoc/README.md) | Sets up PHP, runs phpDocumentor, and uploads the `phpdoc-api` artefact. |
+| `esn-cy/omnia-docs/dokka@v1` | [dokka/README.md](dokka/README.md) | Sets up Java & Gradle (with macOS SwiftPM caching), runs Dokka, and uploads the `dokka-api` artefact. |
+| `esn-cy/omnia-docs/kover@v1` | [kover/README.md](kover/README.md) | Sets up Java & Gradle (with macOS SwiftPM caching), runs Kover, and uploads the `kover-coverage` artefact. |
+| `esn-cy/omnia-docs/hub@v1` | [hub/README.md](hub/README.md) | Scans public GitHub Pages repos in an organisation and generates a documentation hub landing page. |
 
-## Usage in a Project Repository
+## Features
+
+* **GitHub Wiki to Zensical**: Clones your repository's GitHub Wiki (`Home.md` → `index.md`, falling back to
+  `README.md` if no Wiki exists), rewrites `[[WikiLink]]` and relative Markdown links, and converts GitHub blockquote
+  alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`) into Zensical admonitions.
+* **Shared Theme Defaults**: Merges typography (`Lato` + `JetBrains Mono`), light/dark colour palettes, and Markdown
+  extensions from [templates/zensical.base.toml](templates/zensical.base.toml) unless overridden in your
+  `zensical.toml`.
+* **Automatic Changelog & Navigation**: Generates `Changelog.md` from git tags and commit history (when `repo_url` is
+  set) and builds the navigation tree (`Home`, top-level pages, `User Manual`, `Developer Guide`, other sections,
+  `Changelog`, `API Reference`, and `Test Coverage`) unless a custom `nav` is defined.
+* **API Reference & Coverage Integration**: Built-in `PHPDoc` generation, invisible `<!-- api-ref -->` comment
+  expansion for PHPDoc and Dokka v2, and easy merging of pre-built `Dokka` and `Kover` outputs.
+* **Organisation Documentation Hub**: Scans public organisation repositories with GitHub Pages enabled and a
+  `docs/zensical.toml` file to generate a card directory landing page.
+* **Flexible Deployment**: Deploy directly to GitHub Pages (`deploy: true`) or consume the `site_dir` output in your
+  own deployment step.
+
+---
+
+## Quick Start (GitHub Action)
 
 ### 1. Add a minimal `docs/zensical.toml`
 
-Shared theme settings, palettes, and extensions from `templates/zensical.base.toml` are merged automatically:
+Shared theme settings, palettes, and extensions are merged automatically:
 
 ```toml
 [project]
-site_url = "https://docs.esncy.org/omnia-kmp/"
-site_name = "Omnia KMP Library Documentation"
-site_description = "Documentation and API reference for Omnia KMP Library."
-site_author = "ESN Cyprus"
-copyright = "Copyright &copy; 2026 ESN Cyprus"
-repo_url = "https://github.com/esn-cy/omnia-kmp"
-repo_name = "esn-cy/omnia-kmp"
+site_url = "https://your-org.github.io/your-repo/"
+site_name = "Your Project Documentation"
+site_description = "Documentation and API reference for Your Project."
+site_author = "Your Organisation"
+copyright = "Copyright &copy; 2026 Your Organisation"
+repo_url = "https://github.com/your-org/your-repo"
+repo_name = "your-org/your-repo"
 ```
 
-> **Project Logo:** Place a square SVG logo at `assets/images/logo.svg` in your repository so it is used both in your
-> site header and on the root documentation hub. If omitted, the default Omnia logo is used.
+> [!TIP]
+> **Project Logo:** Place a square SVG logo at `assets/images/logo.svg` in your repository to use it in your site
+> header, favicon, and organisation hub card. If omitted, Zensical's default icon is used (or pass `default_logo`).
 
-### 2. Add `.github/workflows/docs-deploy.yml`
+### 2. Add `.github/workflows/docs.yml`
 
-**Kotlin Multiplatform + Dokka + Kover Coverage (`omnia-kmp`):**
+#### Build & Deploy to GitHub Pages
 
 ```yaml
 name: Deploy Documentation
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main, master ]
   gollum:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.docs.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: docs
+        uses: esn-cy/omnia-docs@v1
+        with:
+          deploy: true
+```
+
+#### Build-Only (Custom Deployment)
+
+Omit `deploy: true` (default is `false`) and use the `site_dir` output:
+
+```yaml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: docs
+        uses: esn-cy/omnia-docs@v1
+
+      - name: Inspect built site
+        run: ls -la "${{ steps.docs.outputs.site_dir }}"
+```
+
+#### PHP + PHPDoc
+
+Place a `phpdoc.dist.xml` in your `docs/` directory, run `esn-cy/omnia-docs/phpdoc@v1`, and let
+`esn-cy/omnia-docs@v1` automatically merge the `phpdoc-api` artefact:
+
+```yaml
+jobs:
+  build-phpdoc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: esn-cy/omnia-docs/phpdoc@v1
+
+  deploy:
+    needs: [build-phpdoc]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.docs.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: docs
+        uses: esn-cy/omnia-docs@v1
+        with:
+          api_engine: phpdoc
+          deploy: true
+```
+
+#### Parallel Dokka + Kover + Deploy (Multi-Job with Auto Runner Detection)
+
+Use `esn-cy/omnia-docs/detect-runner@v1` to pick `macos-latest` only when SwiftPM or CocoaPods is detected (falling
+back to `ubuntu-latest` otherwise), run `esn-cy/omnia-docs/dokka@v1` and `esn-cy/omnia-docs/kover@v1` in parallel, and
+let `esn-cy/omnia-docs@v1` automatically download both artefacts and deploy on `ubuntu-latest`:
+
+```yaml
+name: Deploy Documentation
+
+on:
+  push:
+    branches: [ main, master ]
+  gollum:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      runner: ${{ steps.detect.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: detect
+        uses: esn-cy/omnia-docs/detect-runner@v1
+
+  build-dokka:
+    needs: [detect]
+    runs-on: ${{ needs.detect.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: esn-cy/omnia-docs/dokka@v1
+
+  build-kover:
+    needs: [detect]
+    runs-on: ${{ needs.detect.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: esn-cy/omnia-docs/kover@v1
+
+  deploy:
+    needs: [build-dokka, build-kover]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.docs.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: docs
+        uses: esn-cy/omnia-docs@v1
+        with:
+          api_engine: dokka
+          coverage_engine: kover
+          deploy: true
+```
+
+*(If you generate Dokka or Kover in the same job instead of separate jobs, pass `api_dir` / `coverage_dir` directly.)*
+
+#### Organisation Documentation Hub
+
+Generate a landing page listing all public organisation repositories with GitHub Pages enabled and a
+`docs/zensical.toml`:
+
+```yaml
+on:
+  push:
+    branches: [ main, master ]
+  schedule:
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -74,70 +241,88 @@ permissions:
 
 jobs:
   deploy:
-    uses: esn-cy/omnia-docs/.github/workflows/docs-deploy.yml@master
-    with:
-      api_engine: dokka
-      coverage_engine: kover
-      runner: macos-latest
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.docs.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: esn-cy/omnia-docs/hub@v1
+        with:
+          domain: docs.example.org
+
+      - id: docs
+        uses: esn-cy/omnia-docs@v1
+        with:
+          clone_wiki: false
+          deploy: true
 ```
 
-When `coverage_engine: kover` is enabled, `build-kover` runs concurrently alongside `build-dokka`, uploads
-`<docs_dir>/site/coverage`, and merges it into the published site at `<site_url>/coverage/` with a **Test Coverage**
-link in the navigation bar.
+---
 
-**PHP + PHPDoc (`omnia`, `omnia-shop`):**
+## Action Inputs
 
-```yaml
-jobs:
-  deploy:
-    uses: esn-cy/omnia-docs/.github/workflows/docs-deploy.yml@master
-    with:
-      api_engine: phpdoc
-```
+| Input             | Default                                                                  | Description                                                                                      |
+|:------------------|:-------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------|
+| `docs_dir`        | `docs`                                                                   | Directory containing `zensical.toml`.                                                            |
+| `api_engine`      | `none`                                                                   | API reference engine: `none`, `phpdoc`, or `dokka`.                                              |
+| `coverage_engine` | `none`                                                                   | Test coverage engine: `none` or `kover`.                                                         |
+| `api_dir`         | `""`                                                                     | Optional local path to pre-built API reference files to copy into `<docs_dir>/site/api`.         |
+| `api_artifact`    | `""`                                                                     | Artefact name to auto-download into `<docs_dir>/site/api` (defaults to `dokka-api` or `phpdoc-api`; set to `none` to skip). |
+| `coverage_dir`    | `""`                                                                     | Optional local path to pre-built coverage report files to copy into `<docs_dir>/site/coverage`.  |
+| `coverage_artifact` | `kover-coverage`                                                       | Artefact name to auto-download into `<docs_dir>/site/coverage` when `coverage_engine` is `kover` and `coverage_dir` is empty (set to `none` to skip). |
+| `python_version`  | `3.13`                                                                   | Python version for Zensical.                                                                     |
+| `default_logo`    | `""`                                                                     | Optional fallback SVG logo path if the repository has no `assets/images/logo.svg`.               |
+| `clone_wiki`      | `true`                                                                   | Whether to clone the caller repository's GitHub Wiki into `<docs_dir>/.wiki`.                    |
+| `token`           | `${{ github.token }}`                                                    | GitHub token used to clone the repository's GitHub Wiki.                                         |
+| `deploy`          | `false`                                                                  | Whether to upload the GitHub Pages artifact and deploy directly to GitHub Pages.                 |
 
-**Root Documentation Hub (`esn-cy/esn-cy.github.io`):**
+## Action Outputs
 
-Discovers all public organisation repositories with GitHub Pages enabled and a `docs/zensical.toml`, then generates the
-landing page at `docs.esncy.org`:
+| Output     | Description                                                        |
+|:-----------|:-------------------------------------------------------------------|
+| `site_dir` | Path to the built static site directory (`<docs_dir>/site`).       |
+| `page_url` | Deployed GitHub Pages URL (populated when `deploy` is `true`).     |
 
-```yaml
-on:
-  push:
-    branches: [ master ]
-  schedule:
-    - cron: "0 4 * * *"
-  workflow_dispatch:
+## Sub-Actions
 
-jobs:
-  deploy:
-    uses: esn-cy/omnia-docs/.github/workflows/docs-deploy.yml@master
-    with:
-      generate_hub: true
-      hub_domain: docs.esncy.org
-```
+### `detect-runner`
 
-## Workflow Inputs
+Detects SwiftPM (`Package.swift`, `swiftPMDependencies`, `spmForKmp`, `swiftklib`) or CocoaPods (`Podfile`, `*.podspec`,
+`native.cocoapods`) and outputs `macos-latest` or `ubuntu-latest` so Dokka/Kover jobs only pay for macOS when needed.
+See [detect-runner/README.md](detect-runner/README.md) for inputs and outputs.
 
-| Input             | Default                         | Description                                                                               |
-|:------------------|:--------------------------------|:------------------------------------------------------------------------------------------|
-| `api_engine`      | `none`                          | API reference generator: `none`, `phpdoc`, or `dokka`.                                    |
-| `coverage_engine` | `none`                          | Test coverage generator: `none` or `kover` (runs concurrently with `build-dokka`).        |
-| `runner`          | `ubuntu-latest`                 | GitHub Actions runner (use `macos-latest` for KMP repos with iOS SwiftPM dependencies).   |
-| `docs_dir`        | `docs`                          | Directory containing `zensical.toml` (and `phpdoc.dist.xml` for PHP).                     |
-| `dokka_task`      | `:dokkaGeneratePublicationHtml` | Gradle Dokka HTML task when `api_engine` is `dokka`.                                      |
-| `kover_task`      | `:koverHtmlReport`              | Gradle Kover HTML task when `coverage_engine` is `kover`.                                 |
-| `java_version`    | `21`                            | JDK version when `api_engine` is `dokka` or `coverage_engine` is `kover`.                 |
-| `php_version`     | `8.3`                           | PHP version when `api_engine` is `phpdoc`.                                                |
-| `python_version`  | `3.13`                          | Python version for Zensical.                                                              |
-| `pipeline_ref`    | `master`                        | Git ref of `esn-cy/omnia-docs` to use for shared scripts and templates.                   |
-| `generate_hub`    | `false`                         | Generate the root org documentation hub index page.                                       |
-| `hub_org`         | `""`                            | GitHub organization to scan when `generate_hub` is `true` (defaults to repository owner). |
-| `hub_domain`      | `docs.esncy.org`                | Root docs domain used for fallback project URLs when `generate_hub` is `true`.            |
+### `phpdoc`
+
+Sets up PHP with the required extensions, runs phpDocumentor, and uploads the `phpdoc-api` artefact automatically
+picked up by `esn-cy/omnia-docs@v1`. See [phpdoc/README.md](phpdoc/README.md) for inputs and outputs.
+
+### `dokka`
+
+Sets up Java & Gradle (with macOS SwiftPM caching), runs Dokka, and uploads the `dokka-api` artefact automatically
+picked up by `esn-cy/omnia-docs@v1`. See [dokka/README.md](dokka/README.md) for inputs and outputs.
+
+### `kover`
+
+Sets up Java & Gradle (with macOS SwiftPM caching), runs Kover, and uploads the `kover-coverage` artefact automatically
+picked up by `esn-cy/omnia-docs@v1`. See [kover/README.md](kover/README.md) for inputs and outputs.
+
+### `hub`
+
+Scans public repositories in a GitHub organisation with GitHub Pages and `docs/zensical.toml`, fetches their logos, and
+generates a card-directory landing page for `esn-cy/omnia-docs@v1`. See [hub/README.md](hub/README.md) for inputs and
+outputs.
+
+---
 
 ## Wiki `<!-- api-ref -->` Blocks
 
-Invisible HTML comment blocks in Wiki pages remain hidden on GitHub Wiki and are expanded by `prepare_wiki.py` into
-Zensical `API Reference` admonitions linking directly into the generated API docs:
+Invisible HTML comment blocks in Wiki pages remain hidden on GitHub Wiki and are expanded by
+[prepare_wiki.py](scripts/prepare_wiki.py) into Zensical `API Reference` admonitions linking directly into the
+generated API docs:
 
 **Dokka (`api_engine: dokka`):**
 
@@ -156,3 +341,9 @@ Drupal\omnia\Service\StripeService | Core Stripe wrapper
 Drupal\omnia\Service\StripeService::createPaymentIntent() | Creates a PaymentIntent
 -->
 ```
+
+---
+
+## License
+
+Licensed under the [GNU General Public Licence v3.0](LICENSE).

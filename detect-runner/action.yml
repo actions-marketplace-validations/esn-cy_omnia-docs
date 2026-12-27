@@ -1,0 +1,48 @@
+name: "Omnia Docs - Detect Runner"
+author: "ESN Cyprus"
+description: "Detect SwiftPM or CocoaPods usage and output macos-latest or ubuntu-latest for Dokka/Kover jobs."
+
+inputs:
+  working_directory:
+    description: "Repository directory to scan for SwiftPM or CocoaPods configuration"
+    required: false
+    default: "."
+  macos_runner:
+    description: "Runner label to output when SwiftPM or CocoaPods is detected"
+    required: false
+    default: "macos-latest"
+  linux_runner:
+    description: "Runner label to output when neither SwiftPM nor CocoaPods is detected"
+    required: false
+    default: "ubuntu-latest"
+
+outputs:
+  runner:
+    description: "Recommended GitHub Actions runner label (macos-latest or ubuntu-latest)"
+    value: ${{ steps.detect.outputs.runner }}
+  uses_spm:
+    description: "Whether Swift Package Manager usage was detected (true or false)"
+    value: ${{ steps.detect.outputs.uses_spm }}
+  uses_cocoapods:
+    description: "Whether CocoaPods usage was detected (true or false)"
+    value: ${{ steps.detect.outputs.uses_cocoapods }}
+  reason:
+    description: "Summary of detected SPM/CocoaPods files or configs"
+    value: ${{ steps.detect.outputs.reason }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Detect SwiftPM or CocoaPods usage
+      id: detect
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        SCAN_DIR: ${{ inputs.working_directory }}
+        MACOS_RUNNER: ${{ inputs.macos_runner }}
+        LINUX_RUNNER: ${{ inputs.linux_runner }}
+      run: |
+        python3 "${ACTION_PATH}/../scripts/detect_runner.py" \
+          --repo-root "$SCAN_DIR" \
+          --macos-runner "$MACOS_RUNNER" \
+          --linux-runner "$LINUX_RUNNER"
