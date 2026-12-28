@@ -1,17 +1,18 @@
 name: Trigger Documentation Hub Rebuild
 
 on:
-  push:
-    branches: [ master ]
-    paths:
-      - "scripts/generate_hub.py"
-      - "scripts/prepare_wiki.py"
-      - "templates/zensical.base.toml"
-      - "assets/images/logo.svg"
+  workflow_run:
+    workflows: [ "Update Major Version Tag" ]
+    types: [ completed ]
   workflow_dispatch:
+
+concurrency:
+  group: trigger-hub
+  cancel-in-progress: true
 
 jobs:
   trigger-hub:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Dispatch hub deployment
