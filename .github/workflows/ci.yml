@@ -21,7 +21,7 @@ jobs:
 
       - name: Check Python syntax
         run: |
-          python -m py_compile scripts/prepare_wiki.py scripts/generate_hub.py scripts/detect_runner.py
+          python -m py_compile scripts/prepare_wiki.py scripts/generate_hub.py scripts/detect_runner.py scripts/apply_theme.py
 
       - name: Validate action.yml and workflow YAML
         run: |

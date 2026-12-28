@@ -35,6 +35,14 @@ inputs:
     description: "Optional extra CLI arguments passed to phpdoc.phar"
     required: false
     default: ""
+  apply_theme:
+    description: "Whether to stage the shared Omnia Docs PHPDoc template (skipped if <docs_dir>/.phpdoc/template already exists)"
+    required: false
+    default: "true"
+  has_coverage:
+    description: "Include a Coverage link in the PHPDoc top navigation bar when apply_theme is true"
+    required: false
+    default: "true"
 
 outputs:
   artifact_name:
@@ -53,6 +61,26 @@ runs:
         php-version: ${{ inputs.php_version }}
         extensions: ${{ inputs.extensions }}
         coverage: none
+
+    - name: Stage PHPDoc theme template
+      if: inputs.apply_theme == 'true'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        WORKSPACE_PATH: ${{ github.workspace }}
+        DOCS_DIR: ${{ inputs.docs_dir }}
+        HAS_COVERAGE: ${{ inputs.has_coverage }}
+      run: |
+        THEME_ARGS=(
+          phpdoc
+          --repo-root "$WORKSPACE_PATH"
+          --docs-dir "$DOCS_DIR"
+          --templates-dir "${ACTION_PATH}/../templates"
+        )
+        if [ "$HAS_COVERAGE" = "true" ]; then
+          THEME_ARGS+=(--has-coverage)
+        fi
+        python3 "${ACTION_PATH}/../scripts/apply_theme.py" "${THEME_ARGS[@]}"
 
     - name: Generate PHPDoc API reference
       shell: bash

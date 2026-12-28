@@ -1,0 +1,693 @@
+/* Unified Dokka-matched default theme for phpDocumentor */
+:root {
+  --font-primary: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-secondary: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Dokka default palette */
+  --primary-color: #307FFF;
+  --primary-color-darken: #1F6AE5;
+  --primary-color-darker: #307FFF;
+  --primary-color-darkest: #000000;
+  --primary-color-lighten: rgba(0, 0, 0, 0.12);
+  --primary-color-lighter: #F4F6F9;
+
+  --text-color: #000000;
+  --title-text-color: #000000;
+  --link-color-primary: #307FFF;
+  --link-hover-color-primary: #458CFF;
+  --light-gray: #F0F2F5;
+  --dark-gray: #D0D7DE;
+
+  --header-height: 64px;
+  --header-bg-color: #27282C;
+  --code-background-color: rgba(25, 25, 28, 0.05);
+  --code-border-color: rgba(0, 0, 0, 0.1);
+  --table-separator-color: rgba(0, 0, 0, 0.08);
+  --sidebar-border-color: rgba(0, 0, 0, 0.08);
+  --popover-background-color: rgba(255, 255, 255, 0.96);
+
+  --omnia-page-bg: #FFFFFF;
+  --omnia-surface-bg: #FFFFFF;
+  --omnia-footer-bg: #EBEBEB;
+  --omnia-footer-text: rgba(0, 0, 0, 0.7);
+  --omnia-muted-text: rgba(0, 0, 0, 0.7);
+}
+
+:root.theme-dark {
+  color-scheme: dark;
+  --primary-color: #6B9BFA;
+  --primary-color-darken: #8AB4FF;
+  --primary-color-darker: #6B9BFA;
+  --primary-color-darkest: hsla(0, 0%, 100%, 0.96);
+  --primary-color-lighten: hsla(0, 0%, 100%, 0.16);
+  --primary-color-lighter: #2C2D31;
+
+  --text-color: hsla(0, 0%, 100%, 0.96);
+  --title-text-color: hsla(0, 0%, 100%, 0.96);
+  --link-color-primary: #6B9BFA;
+  --link-hover-color-primary: #8AB4FF;
+  --light-gray: #323237;
+  --dark-gray: hsla(0, 0%, 100%, 0.2);
+
+  --header-bg-color: #323237;
+  --code-background-color: hsla(0, 0%, 100%, 0.05);
+  --code-border-color: hsla(0, 0%, 100%, 0.14);
+  --table-separator-color: hsla(0, 0%, 100%, 0.12);
+  --sidebar-border-color: hsla(0, 0%, 100%, 0.12);
+  --popover-background-color: rgba(38, 38, 40, 0.96);
+  --form-field-color: #262628;
+  --form-field-border-color: hsla(0, 0%, 100%, 0.2);
+
+  --omnia-page-bg: #262628;
+  --omnia-surface-bg: #2C2D31;
+  --omnia-footer-bg: #323237;
+  --omnia-footer-text: hsla(0, 0%, 100%, 0.7);
+  --omnia-muted-text: hsla(0, 0%, 100%, 0.7);
+}
+
+html,
+body {
+  background-color: var(--omnia-page-bg);
+  color: var(--text-color);
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+main.phpdocumentor {
+  flex: 1 1 auto;
+  height: calc(100vh - var(--header-height));
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sticky Dokka-matched Header */
+header.phpdocumentor-header {
+  background-color: var(--header-bg-color) !important;
+  color: hsla(0, 0%, 100%, 0.96);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  max-width: none !important;
+  width: 100%;
+  min-height: 0 !important;
+  height: var(--header-height) !important;
+  padding: 12px 24px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: normal;
+}
+
+.phpdocumentor-title {
+  margin: 0 auto 0 0 !important;
+  padding: 0 !important;
+  border-right: none !important;
+  order: 1;
+  flex: 0 0 auto !important;
+}
+
+.phpdocumentor-title__link,
+.phpdocumentor-title__link:visited,
+.phpdocumentor-title__link:hover,
+.phpdocumentor-title__link:focus,
+.phpdocumentor-title__link:active {
+  color: hsla(0, 0%, 100%, 0.96) !important;
+  text-decoration: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.omnia-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-family: var(--font-primary) !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  height: 32px !important;
+  white-space: nowrap;
+}
+
+.omnia-brand__logo {
+  width: 32px !important;
+  height: 32px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Topnav positioned before the search icon (matches Dokka) */
+.phpdocumentor-topnav {
+  order: 2;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+.phpdocumentor-topnav__menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phpdocumentor-topnav__menu-item,
+.phpdocumentor-topnav__menu-item:hover {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.phpdocumentor-topnav__menu-item a,
+.phpdocumentor-topnav__menu-item a:hover,
+.omnia-topnav__link,
+.omnia-topnav__link:visited,
+.omnia-topnav__link:hover,
+.omnia-topnav__link:focus,
+.omnia-topnav__link:active {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  padding: 6px 12px !important;
+  border: none !important;
+  border-bottom: none !important;
+  border-radius: 6px;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  transition: none !important;
+  font-family: var(--font-primary) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 20px !important;
+  letter-spacing: normal !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.omnia-topnav__link:hover {
+  color: #FFFFFF !important;
+}
+
+.omnia-topnav__icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  line-height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  vertical-align: middle !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+}
+
+.omnia-theme-toggle {
+  align-items: center;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11.9824 21.0078C13.7625 21.0078 15.5025 20.48 16.9826 19.491C18.4626 18.5021 19.6161 17.0965 20.2973 15.452C20.9785 13.8074 21.1568 11.9978 20.8095 10.252C20.4622 8.50617 19.6051 6.90253 18.3464 5.64386C17.0877 4.38518 15.4841 3.52802 13.7382 3.18075C11.9924 2.83348 10.1828 3.01171 8.53827 3.6929C6.89374 4.37409 5.48813 5.52764 4.4992 7.00768C3.51026 8.48773 2.98242 10.2278 2.98242 12.0078C2.98511 14.3939 3.93418 16.6816 5.62143 18.3688C7.30867 20.0561 9.5963 21.0051 11.9824 21.0078ZM11.9824 5.00782C13.8389 5.00782 15.6194 5.74531 16.9322 7.05807C18.2449 8.37082 18.9824 10.1513 18.9824 12.0078C18.9824 13.8643 18.2449 15.6448 16.9322 16.9576C15.6194 18.2703 13.8389 19.0078 11.9824 19.0078V5.00782Z' fill='rgba(255, 255, 255, 0.96)'/%3E%3C/svg%3E");
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  background-size: 24px 24px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0;
+  height: 40px;
+  width: 40px;
+  padding: 0;
+}
+
+/* Dokka-style compact icon search (expands smoothly on focus) */
+.phpdocumentor-search {
+  order: 3;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  position: relative;
+}
+
+.phpdocumentor-search label {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.phpdocumentor-search__icon {
+  position: absolute !important;
+  left: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: hsla(0, 0%, 100%, 0.96) !important;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.phpdocumentor-search__icon circle,
+.phpdocumentor-search__icon line {
+  stroke-width: 1.75px !important;
+}
+
+.phpdocumentor-search__field {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
+  color: transparent !important;
+  font-size: 14px !important;
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.15s ease, border-color 0.15s ease, padding 0.2s ease;
+}
+
+.phpdocumentor-search__field::placeholder {
+  color: transparent !important;
+}
+
+.phpdocumentor-search__field:focus {
+  width: 240px !important;
+  padding: 0 12px 0 38px !important;
+  background-color: hsla(0, 0%, 100%, 0.1) !important;
+  border-color: hsla(0, 0%, 100%, 0.25) !important;
+  color: #FFFFFF !important;
+  cursor: text;
+  outline: none;
+}
+
+.phpdocumentor-search__field:focus::placeholder {
+  color: hsla(0, 0%, 100%, 0.6) !important;
+}
+
+.phpdocumentor-header__menu-icon {
+  color: hsla(0, 0%, 100%, 0.9) !important;
+  order: 4;
+}
+
+/* Flush-left 280px Dokka-style Sidebar + Main Layout */
+main.phpdocumentor > .phpdocumentor-section {
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.phpdocumentor-sidebar {
+  width: 280px !important;
+  min-width: 280px !important;
+  max-width: 280px !important;
+  height: 100%;
+  overflow-y: auto;
+  flex: 0 0 280px !important;
+  margin: 0 !important;
+  padding: 20px 20px 32px 24px !important;
+  border-right: 1px solid var(--sidebar-border-color) !important;
+  background-color: var(--omnia-page-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--dark-gray) transparent;
+}
+
+.phpdocumentor-sidebar__category-header {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--omnia-muted-text) !important;
+  margin: 16px 0 8px !important;
+}
+
+.phpdocumentor-sidebar__category:first-child .phpdocumentor-sidebar__category-header {
+  margin-top: 0 !important;
+}
+
+.phpdocumentor .phpdocumentor-sidebar a,
+.phpdocumentor .phpdocumentor-sidebar a:hover,
+.phpdocumentor .phpdocumentor-sidebar a.-active {
+  font-size: 14px;
+  color: var(--text-color);
+  padding-left: 0 !important;
+  transition: none !important;
+}
+
+.phpdocumentor .phpdocumentor-sidebar a:hover,
+.phpdocumentor .phpdocumentor-sidebar a.-active {
+  color: var(--link-color-primary);
+}
+
+.omnia-main-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.omnia-content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dark-gray) transparent;
+}
+
+.phpdocumentor-sidebar::-webkit-scrollbar,
+.omnia-content-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.phpdocumentor-sidebar::-webkit-scrollbar-track,
+.omnia-content-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phpdocumentor-sidebar::-webkit-scrollbar-thumb,
+.omnia-content-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--dark-gray);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.phpdocumentor-content {
+  flex: 1 0 auto !important;
+  width: 100%;
+  min-width: 0;
+  max-width: 1128px;
+  margin: 0 auto !important;
+  padding: 32px 48px 48px !important;
+}
+
+@media (max-width: 900px) {
+  main.phpdocumentor > .phpdocumentor-section {
+    display: block;
+  }
+
+  .phpdocumentor-sidebar {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--sidebar-border-color) !important;
+  }
+
+  .phpdocumentor-content {
+    padding: 20px 16px !important;
+  }
+}
+
+/* Table of Contents badges anchored cleanly to each entry */
+.phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry {
+  position: relative !important;
+  margin-left: 0 !important;
+  padding-left: 2rem !important;
+  align-items: baseline;
+}
+
+.phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry:before {
+  left: 0 !important;
+  top: 0.15rem;
+  margin-top: 0 !important;
+  background-image: none !important;
+  background-color: var(--primary-color) !important;
+  color: #FFFFFF !important;
+}
+
+.phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-constant:before {
+  border-radius: 3px !important;
+}
+
+/* Keep signature code snippets cleanly inside element cards */
+.phpdocumentor .phpdocumentor-signature {
+  margin-left: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  border-radius: 6px;
+  padding: 12px 16px !important;
+  overflow-x: auto;
+}
+
+/* Dark mode polish for phpDocumentor surfaces & cards */
+:root.theme-dark .phpdocumentor-element .phpdocumentor-element {
+  background-color: var(--omnia-surface-bg);
+  border-color: var(--table-separator-color);
+}
+
+:root.theme-dark .phpdocumentor .phpdocumentor-signature {
+  background-color: #1E1F22;
+  border-color: var(--table-separator-color);
+  color: var(--text-color);
+}
+
+/* Search Results Dialog */
+.phpdocumentor-search-results {
+  top: var(--header-height) !important;
+  z-index: 90 !important;
+  padding: 24px !important;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.phpdocumentor-search-results__dialog {
+  width: 100%;
+  max-width: 760px !important;
+  max-height: calc(100vh - var(--header-height) - 48px) !important;
+  margin: 0 !important;
+  background-color: var(--omnia-surface-bg) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--table-separator-color) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.phpdocumentor-search-results__header {
+  background-color: var(--omnia-footer-bg) !important;
+  color: var(--text-color) !important;
+  padding: 12px 20px !important;
+  border-bottom: 1px solid var(--table-separator-color) !important;
+}
+
+.phpdocumentor .phpdocumentor-search-results__title {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--text-color) !important;
+  margin: 0 !important;
+}
+
+.phpdocumentor-search-results__close {
+  color: var(--omnia-muted-text) !important;
+  font-size: 20px !important;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px !important;
+  border-radius: 6px;
+}
+
+.phpdocumentor-search-results__close:hover {
+  background-color: var(--table-separator-color);
+  color: var(--text-color) !important;
+}
+
+.phpdocumentor-search-results__body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dark-gray) transparent;
+}
+
+.phpdocumentor-search-results__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.phpdocumentor-search-results__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phpdocumentor-search-results__body::-webkit-scrollbar-thumb {
+  background-color: var(--dark-gray);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+:root.theme-dark .phpdocumentor-on-this-page__sidebar {
+  background-color: var(--omnia-page-bg);
+}
+
+/* Single dotted underline on unlinked <abbr> references; no double underline on linked ones */
+abbr,
+abbr[title] {
+  border-bottom: none !important;
+  text-decoration: underline dotted !important;
+  text-underline-offset: 2px;
+}
+
+a abbr,
+a abbr[title],
+abbr:has(> a),
+abbr[title]:has(> a) {
+  text-decoration: none !important;
+}
+
+/* Align file:line and <> source preview icon on one baseline */
+.phpdocumentor-element-found-in {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px;
+}
+
+.phpdocumentor-element-found-in .phpdocumentor-element-found-in__source {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 4px;
+  vertical-align: middle !important;
+  border-bottom: none !important;
+}
+
+.phpdocumentor-element-found-in .phpdocumentor-element-found-in__source:after {
+  margin-top: 0 !important;
+}
+
+/* Source code preview modal (shown over http/https) */
+.phpdocumentor-modal {
+  z-index: 200 !important;
+}
+
+.phpdocumentor-modal-container {
+  background-color: var(--omnia-surface-bg) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--table-separator-color);
+  border-radius: 12px !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  max-width: min(960px, 92vw) !important;
+  width: 100%;
+}
+
+.phpdocumentor-modal__close {
+  color: var(--omnia-muted-text) !important;
+  cursor: pointer;
+}
+
+.phpdocumentor-modal__close:hover {
+  color: var(--text-color) !important;
+}
+
+:root.theme-dark code {
+  background-color: var(--code-background-color);
+  color: var(--text-color);
+}
+
+:root.theme-dark .phpdocumentor-back-to-top {
+  background-color: #323237;
+  color: var(--primary-color);
+  border: 1px solid var(--table-separator-color);
+}
+
+/* Unified Dokka Footer */
+footer.omnia-footer {
+  flex: 0 0 auto;
+  background-color: var(--omnia-footer-bg);
+  color: var(--omnia-footer-text);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.15px;
+  width: 100%;
+}
+
+.omnia-footer--container {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: 1128px;
+  min-height: 64px;
+  padding: 12px 48px;
+  gap: 16px;
+}
+
+.omnia-footer__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.omnia-footer__meta a,
+.omnia-footer__meta a:visited {
+  color: var(--omnia-footer-text);
+  text-decoration: underline;
+}
+
+.omnia-footer__top,
+.omnia-footer__top:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--omnia-footer-text) !important;
+  text-decoration: none !important;
+}
+
+.omnia-footer__top:hover {
+  color: var(--text-color) !important;
+}
+
+.omnia-footer__top .material-symbols-outlined {
+  font-size: 20px;
+  line-height: 1;
+}

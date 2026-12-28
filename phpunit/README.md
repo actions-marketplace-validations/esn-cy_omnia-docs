@@ -54,6 +54,9 @@ jobs:
 | `install_deps`    | `true`                                                                       | Whether to cache and run `composer install` before running PHPUnit.       |
 | `composer_args`   | `--prefer-dist --no-progress --no-interaction`                               | Arguments passed to `composer install` when `install_deps` is `true`.     |
 | `args`            | `""`                                                                         | Optional extra CLI arguments passed to PHPUnit.                           |
+| `docs_dir`        | `docs`                                                                       | Directory containing `zensical.toml` for theme metadata.                  |
+| `apply_theme`     | `true`                                                                       | Apply the shared Omnia Docs coverage header, dark mode, and CSS.          |
+| `has_api`         | `true`                                                                       | Include an API link in the coverage top navigation bar.                   |
 
 ## Outputs
 

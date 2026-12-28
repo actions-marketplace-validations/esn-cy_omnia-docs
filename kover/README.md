@@ -37,6 +37,9 @@ jobs:
 | `upload_artifact`   | `true`                | Whether to upload `output_dir` as a workflow artefact.      |
 | `retention_days`    | `1`                   | Artefact retention period in days.                          |
 | `cache_swiftpm`     | `true`                | Cache SwiftPM downloads when running on macOS runners.      |
+| `docs_dir`          | `docs`                | Directory containing `zensical.toml` for theme metadata.    |
+| `apply_theme`       | `true`                | Apply the shared Dokka-matched header, dark mode, and CSS.  |
+| `has_api`           | `true`                | Include an API link in the Kover top navigation bar.        |
 | `token`             | `${{ github.token }}` | GitHub token exposed as `GITHUB_TOKEN` during Gradle build. |
 
 ## Outputs

@@ -44,6 +44,8 @@ jobs:
 | `upload_artifact` | `true`                                    | Whether to upload `output_dir` as a workflow artefact.          |
 | `retention_days`  | `1`                                       | Artefact retention period in days.                              |
 | `args`            | `""`                                      | Optional extra CLI arguments passed to `phpdoc.phar`.           |
+| `apply_theme`     | `true`                                    | Stage the shared Omnia Docs PHPDoc template (skipped if `.phpdoc/template` exists). |
+| `has_coverage`    | `true`                                    | Include a Coverage link in the PHPDoc top navigation bar.       |
 
 ## Outputs
 

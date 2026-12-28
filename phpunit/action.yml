@@ -51,6 +51,18 @@ inputs:
     description: "Optional extra CLI arguments passed to PHPUnit"
     required: false
     default: ""
+  docs_dir:
+    description: "Directory containing zensical.toml (used for theme metadata when apply_theme is true)"
+    required: false
+    default: "docs"
+  apply_theme:
+    description: "Whether to apply the shared Omnia Docs coverage theme (unified header, dark mode, and CSS)"
+    required: false
+    default: "true"
+  has_api:
+    description: "Include an API link in the coverage top navigation bar when apply_theme is true"
+    required: false
+    default: "true"
 
 outputs:
   artifact_name:
@@ -116,6 +128,28 @@ runs:
         else
           "${CMD[@]}"
         fi
+
+    - name: Apply Omnia Docs PHPUnit coverage theme
+      if: inputs.apply_theme == 'true'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        WORKSPACE_PATH: ${{ github.workspace }}
+        DOCS_DIR: ${{ inputs.docs_dir }}
+        OUTPUT_DIR: ${{ inputs.output_dir }}
+        HAS_API: ${{ inputs.has_api }}
+      run: |
+        THEME_ARGS=(
+          phpunit
+          --repo-root "$WORKSPACE_PATH"
+          --docs-dir "$DOCS_DIR"
+          --output-dir "$OUTPUT_DIR"
+          --templates-dir "${ACTION_PATH}/../templates"
+        )
+        if [ "$HAS_API" = "true" ]; then
+          THEME_ARGS+=(--has-api)
+        fi
+        python3 "${ACTION_PATH}/../scripts/apply_theme.py" "${THEME_ARGS[@]}"
 
     - name: Upload PHPUnit coverage artefact
       if: inputs.upload_artifact == 'true'
