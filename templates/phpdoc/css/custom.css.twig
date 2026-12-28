@@ -555,6 +555,17 @@ main.phpdocumentor > .phpdocumentor-section {
   background-clip: content-box;
 }
 
+:root.theme-dark .phpdocumentor-label {
+  background-color: #323237;
+  color: var(--text-color);
+  border: 1px solid var(--table-separator-color);
+}
+
+:root.theme-dark .phpdocumentor-label--success span:last-of-type {
+  background-color: rgba(46, 160, 67, 0.32);
+  color: #56D364;
+}
+
 :root.theme-dark .phpdocumentor-on-this-page__sidebar {
   background-color: var(--omnia-page-bg);
 }
