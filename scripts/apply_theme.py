@@ -224,6 +224,10 @@ def style_dokka(
             shutil.copy2(logo_path, dst_logo)
 
     theme_btn_re = re.compile(r'(<button\b[^>]*id="theme-toggle-button")')
+    dokka_home_re = re.compile(
+        r'<a\b[^>]*class="[^"]*navigation-controls--btn_homepage[^"]*"[^>]*>.*?</a>\s*',
+        re.DOTALL,
+    )
 
     for html_file in output_dir.rglob("*.html"):
         rel_path = html_file.relative_to(output_dir).as_posix()
@@ -237,6 +241,7 @@ def style_dokka(
             updated = updated.replace("</head>", f"{css_link}\n</head>", 1)
 
         if "omnia-topnav__link" not in updated and theme_btn_re.search(updated):
+            updated = dokka_home_re.sub("", updated)
             docs_href = site_url or f"{path_to_root}../"
             coverage_href = f"{site_url}coverage/" if site_url else f"{path_to_root}../coverage/"
             links = [

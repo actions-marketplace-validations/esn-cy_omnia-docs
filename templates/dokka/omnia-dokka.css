@@ -54,6 +54,10 @@
     color: #ffffff;
 }
 
+.navigation-controls--btn_homepage {
+    display: none !important;
+}
+
 .navigation-controls--btn:hover {
     background-color: transparent !important;
 }
