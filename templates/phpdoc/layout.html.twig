@@ -31,9 +31,9 @@
   {% endblock %}
   <script>
     (function() {
-      var storage = localStorage.getItem("dokka-dark-mode");
+      const storage = localStorage.getItem("dokka-dark-mode");
       if (storage == null) {
-        var osDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const osDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (osDarkMode === true) {
           document.documentElement.classList.add("theme-dark");
         }
@@ -96,18 +96,21 @@
 <script>
   cssVars({});
   (function() {
-    var btn = document.getElementById('theme-toggle-button');
+    const btn = document.getElementById('theme-toggle-button');
     if (btn) {
       btn.addEventListener('click', function() {
-        var isDark = document.documentElement.classList.toggle('theme-dark');
+        const isDark = document.documentElement.classList.toggle('theme-dark');
         localStorage.setItem('dokka-dark-mode', JSON.stringify(isDark));
       });
     }
-    var topBtn = document.getElementById('omnia-back-to-top');
-    var scroller = document.getElementById('omnia-scroll-container');
-    if (topBtn && scroller) {
+    const topBtn = document.getElementById('omnia-back-to-top');
+    const scroller = document.getElementById('omnia-scroll-container');
+    if (topBtn) {
       topBtn.addEventListener('click', function() {
-        scroller.scrollTo({ top: 0, behavior: 'smooth' });
+        if (scroller && scroller.scrollTop > 0) {
+          scroller.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
   })();

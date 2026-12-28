@@ -1,0 +1,75 @@
+/* Shared Omnia Docs navigation links & mobile menu primitives (Dokka, Kover, PHPUnit) */
+
+.omnia-topnav__link,
+.omnia-topnav__link:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFFE6;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.omnia-topnav__link:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.omnia-topnav__icon {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.omnia-header__menu-button {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.omnia-header__menu-icon {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .omnia-header__menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    color: #FFFFFFEB;
+    cursor: pointer;
+    flex: 0 0 auto;
+    user-select: none;
+  }
+
+  .omnia-header__menu-icon:hover {
+    background-color: #FFFFFF1A;
+  }
+
+  .omnia-header__menu-icon .material-symbols-outlined {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .omnia-topnav__link,
+  .omnia-topnav__link:visited {
+    width: 100%;
+    height: 40px;
+    padding: 8px 12px;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  .omnia-topnav__link:hover {
+    background-color: #FFFFFF14;
+    color: #ffffff;
+  }
+}

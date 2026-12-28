@@ -1,42 +1,13 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lato:wght@400;700;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,500,0,0&icon_names=api,code,menu_book,vertical_align_top");
-@import "./dokka-defaults.css";
+@import "./omnia-coverage.css";
 
-/* Dokka-matched PHPUnit Coverage theme */
+/* PHPUnit-specific overrides */
 :root {
-  --font-family-default: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
   --dokka-logo-image-url: url("../_img/logo-icon.svg");
-  --dokka-logo-height: 32px;
-  --dokka-logo-width: 32px;
-
-  --color-link: var(--color-key-blue);
-  --color-link-hover: var(--color-key-blue-hover);
-
-  --surface: #FFFFFF;
-  --border: var(--color-b08);
-  --table-head-bg: #F4F5F7;
-  --cov-full-bg: #D9F5E3;
-  --cov-part-bg: #FFF3C4;
-  --cov-miss-bg: #FFDCD9;
+  --omnia-theme-toggle-url: url("../_img/theme-toggle.svg");
 }
 
 :root.theme-dark,
 html.theme-dark {
-  color-scheme: dark;
-  --color-link: #6B9BFA;
-  --color-link-hover: #8AB4FF;
-  --color-background: var(--color-background-page-dt);
-  --text-color: var(--color-text-dt);
-
-  --surface: #2C2D31;
-  --border: var(--color-w16);
-  --table-head-bg: var(--color-background-nav-dt);
-  --cov-full-bg: rgba(46, 160, 67, 0.24);
-  --cov-part-bg: rgba(210, 153, 34, 0.26);
-  --cov-miss-bg: rgba(248, 81, 73, 0.25);
-
   /* Bootstrap & PHPUnit 11 dark-mode overrides */
   --bs-body-bg: var(--color-background-page-dt);
   --bs-body-color: var(--color-text-dt);
@@ -44,23 +15,14 @@ html.theme-dark {
   --bs-border-color: var(--color-w16);
   --bs-tertiary-bg: var(--color-background-nav-dt);
   --phpunit-breadcrumbs: var(--color-background-nav-dt);
-  --phpunit-success-high: rgba(46, 160, 67, 0.34);
-  --phpunit-success-medium: rgba(46, 160, 67, 0.24);
-  --phpunit-success-low: rgba(46, 160, 67, 0.18);
-  --phpunit-warning: rgba(210, 153, 34, 0.26);
-  --phpunit-danger: rgba(248, 81, 73, 0.25);
-}
-
-html,
-body {
-  height: 100vh;
-  margin: 0;
-  overflow: hidden;
+  --phpunit-success-high: #2EA04357;
+  --phpunit-success-medium: #2EA0433D;
+  --phpunit-success-low: #2EA0432E;
+  --phpunit-warning: #D2992242;
+  --phpunit-danger: #F8514940;
 }
 
 body {
-  display: flex;
-  flex-direction: column;
   padding-top: 0 !important;
   background-color: var(--color-background) !important;
   color: var(--text-color) !important;
@@ -68,140 +30,17 @@ body {
 }
 
 .omnia-scroll-container {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  scroll-behavior: smooth;
   padding-top: var(--size-s3);
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-}
-
-.omnia-scroll-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.omnia-scroll-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.omnia-scroll-container::-webkit-scrollbar-thumb {
-  background-color: var(--border);
-  border-radius: 4px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-/* Unified Dokka/Kover Header */
-header.navigation {
-  align-items: center;
-  background-color: var(--color-background-nav);
-  box-sizing: border-box;
-  color: var(--color-text-dt);
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  padding: 12px var(--size-m1);
-  z-index: 1030;
-  margin-bottom: 0;
-}
-
-:root.theme-dark header.navigation {
-  background-color: var(--color-background-nav-dt);
-}
-
-.library-name--link,
-.library-name--link:visited {
-  align-items: center;
-  border-radius: var(--size-s1);
-  color: var(--color-text-dt) !important;
-  display: flex;
-  font: var(--font-h4);
-  margin-right: var(--size-s2);
-  position: relative;
-  text-decoration: none !important;
-  white-space: nowrap;
-}
-
-.library-name--link.has-logo::before {
-  background: var(--dokka-logo-image-url) center no-repeat;
-  background-size: contain;
-  content: "";
-  height: var(--dokka-logo-height);
-  margin-right: var(--size-s2);
-  max-height: 36px;
-  max-width: 120px;
-  width: var(--dokka-logo-width);
-}
-
-.library-version {
-  color: var(--color-w50);
-  font: var(--font-text-s);
-  margin-left: var(--size-s1);
-  white-space: nowrap;
-}
-
-.navigation-controls {
-  align-items: center;
-  display: flex;
-  gap: var(--size-s1);
-  margin-left: auto;
-}
-
-.navigation-controls--btn {
-  align-items: center;
-  background-color: transparent;
-  background-position: 50% 50%;
-  background-repeat: no-repeat;
-  background-size: 24px 24px;
-  border: none;
-  border-radius: var(--size-s1);
-  cursor: pointer;
-  display: inline-flex;
-  flex-shrink: 0;
-  font-size: 0;
-  height: 40px;
-  justify-content: center;
-  line-height: 0;
-  padding: 0;
-  width: 40px;
-  transition: var(--hover-transition);
-}
-
-.navigation-controls--btn:hover {
-  background-color: transparent;
-}
-
-.navigation-controls--btn_theme {
-  background-image: url(../_img/theme-toggle.svg);
 }
 
 .omnia-topnav__link,
 .omnia-topnav__link:visited {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: #FFFFFFE6 !important;
   text-decoration: none !important;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .omnia-topnav__link:hover {
   color: #ffffff !important;
-}
-
-.omnia-topnav__icon {
-  font-size: 18px;
-  line-height: 1;
-  flex-shrink: 0;
 }
 
 /* Main Content */
@@ -287,63 +126,4 @@ code,
 pre,
 .codeLine {
   font-family: var(--font-family-mono) !important;
-}
-
-/* Unified Footer */
-footer.omnia-footer {
-  flex: 0 0 auto;
-  background-color: var(--color-background-footer);
-  color: var(--color-text-light);
-  font: var(--font-text-s);
-  letter-spacing: 0.15px;
-  width: 100%;
-}
-
-:root.theme-dark footer.omnia-footer {
-  background-color: var(--color-background-footer-dt);
-  color: var(--color-text-light-dt);
-}
-
-.omnia-footer--container {
-  align-items: center;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: space-between;
-  margin: 0 auto;
-  max-width: var(--content-max-width);
-  min-height: 64px;
-  padding: 12px var(--size-m3);
-  gap: var(--size-s3);
-}
-
-.omnia-footer__meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.omnia-footer__meta a,
-.omnia-footer__meta a:visited {
-  color: inherit;
-  text-decoration: underline;
-}
-
-.omnia-footer__top,
-.omnia-footer__top:visited {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 4px;
-  color: inherit !important;
-  text-decoration: none !important;
-}
-
-.omnia-footer__top .material-symbols-outlined {
-  font-size: 20px;
-  line-height: 1;
 }

@@ -109,12 +109,16 @@ def _build_coverage_header(
     return (
         '<header class="navigation theme-dark" id="navigation-wrapper" role="banner">\n'
         f'  <a class="library-name--link{logo_cls}" href="{path_to_root}index.html" tabindex="1">\n'
-        f"    {html.escape(site_name)}\n"
+        f"    <span>{html.escape(site_name)}</span>\n"
         "  </a>\n"
         '  <div class="library-version" id="library-version">Coverage</div>\n'
+        '  <input class="omnia-header__menu-button" type="checkbox" id="omnia-menu-button" aria-hidden="true">\n'
+        '  <label class="omnia-header__menu-icon" for="omnia-menu-button" aria-label="Toggle navigation menu" title="Menu">\n'
+        '    <span class="material-symbols-outlined" aria-hidden="true">menu</span>\n'
+        "  </label>\n"
         '  <div class="navigation-controls">\n'
         f"{links_html}\n"
-        '    <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">\n'
+        '    <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button" aria-label="Switch theme" title="Switch theme">\n'
         "      Switch theme\n"
         "    </button>\n"
         "  </div>\n"
@@ -214,16 +218,18 @@ def style_dokka(
 
     styles_dir = output_dir / "styles"
     styles_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(templates_dir / "common/omnia-common.css", styles_dir / "omnia-common.css")
     shutil.copy2(templates_dir / "dokka/omnia-dokka.css", styles_dir / "omnia-dokka.css")
 
     if logo_path:
         images_dir = output_dir / "images"
         images_dir.mkdir(parents=True, exist_ok=True)
-        dst_logo = images_dir / "logo-icon.svg"
-        if not dst_logo.exists():
-            shutil.copy2(logo_path, dst_logo)
+        shutil.copy2(logo_path, images_dir / "logo-icon.svg")
 
-    theme_btn_re = re.compile(r'(<button\b[^>]*id="theme-toggle-button")')
+    theme_btn_re = re.compile(
+        r'(<button\b[^>]*id="theme-toggle-button"[^>]*>.*?</button>)',
+        re.DOTALL,
+    )
     dokka_home_re = re.compile(
         r'<a\b[^>]*class="[^"]*navigation-controls--btn_homepage[^"]*"[^>]*>.*?</a>\s*',
         re.DOTALL,
@@ -261,7 +267,20 @@ def style_dokka(
                     '<span class="material-symbols-outlined omnia-topnav__icon" aria-hidden="true">code</span>'
                     "<span>GitHub</span></a>"
                 )
-            updated = theme_btn_re.sub("\n".join(links) + r"\n\1", updated, count=1)
+            menu_prefix = (
+                '<input class="omnia-header__menu-button" type="checkbox" id="omnia-menu-button" aria-hidden="true">\n'
+                '<label class="omnia-header__menu-icon" for="omnia-menu-button" aria-label="Toggle navigation menu" title="Menu">\n'
+                '  <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>\n'
+                "</label>\n"
+                '<div class="omnia-topnav__menu">\n'
+                + "\n".join(links)
+                + "\n"
+            )
+            updated = theme_btn_re.sub(
+                lambda m: f"{menu_prefix}{m.group(1)}\n</div>",
+                updated,
+                count=1,
+            )
 
         if updated != content:
             html_file.write_text(updated, encoding="utf-8")
@@ -287,6 +306,8 @@ def style_kover(
     css_dir = output_dir / "css"
     css_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(templates_dir / "common/dokka-defaults.css", css_dir / "dokka-defaults.css")
+    shutil.copy2(templates_dir / "common/omnia-common.css", css_dir / "omnia-common.css")
+    shutil.copy2(templates_dir / "common/omnia-coverage.css", css_dir / "omnia-coverage.css")
     shutil.copy2(templates_dir / "kover/omnia-kover.css", css_dir / "coverage.css")
 
     img_dir = output_dir / "img"
@@ -328,12 +349,12 @@ def style_kover(
         if copyright_text:
             meta_lines += f"<span>{html.escape(copyright_text)}</span>"
         kover_footer = (
-            '<div class="footer"><div class="footer--container">'
+            '<footer class="omnia-footer"><div class="omnia-footer--container">'
             '<a href="#top" class="omnia-footer__top" aria-label="Back to top" title="Back to top">'
             '<span class="material-symbols-outlined" aria-hidden="true">vertical_align_top</span>'
             "</a>"
             f'<div class="omnia-footer__meta">{meta_lines}</div>'
-            "</div></div>"
+            "</div></footer>"
         )
         if '<div class="footer">' in updated:
             updated = re.sub(r'<div class="footer">.*?</div>\s*</body>', f"</div>\n{kover_footer}\n{THEME_TOGGLE_SCRIPT}\n</body>", updated, count=1, flags=re.DOTALL)
@@ -363,6 +384,8 @@ def style_phpunit(
     css_dir = output_dir / "_css"
     css_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(templates_dir / "common/dokka-defaults.css", css_dir / "dokka-defaults.css")
+    shutil.copy2(templates_dir / "common/omnia-common.css", css_dir / "omnia-common.css")
+    shutil.copy2(templates_dir / "common/omnia-coverage.css", css_dir / "omnia-coverage.css")
     shutil.copy2(templates_dir / "phpunit/omnia-phpunit.css", css_dir / "custom.css")
 
     img_dir = output_dir / "_img"

@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lato:wght@400;700;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,500,0,0&icon_names=code,fact_check,menu_book");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,500,0,0&icon_names=code,fact_check,menu_book,more_vert");
+@import "./omnia-common.css";
 
 :root {
     --default-font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -36,24 +37,6 @@
     text-transform: none;
 }
 
-.omnia-topnav__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.omnia-topnav__link:hover {
-    color: #ffffff;
-}
-
 .navigation-controls--btn_homepage {
     display: none !important;
 }
@@ -62,8 +45,182 @@
     background-color: transparent !important;
 }
 
-.omnia-topnav__icon {
-    font-size: 18px;
-    line-height: 1;
-    flex-shrink: 0;
+.omnia-topnav__menu {
+    display: contents;
+}
+
+@media (max-width: 899px) {
+    header.navigation {
+        position: relative;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        height: 56px !important;
+        min-height: 56px !important;
+        padding: 8px 12px !important;
+        gap: 4px;
+    }
+
+    .navigation-controls--break {
+        display: none !important;
+    }
+
+    .library-version:empty {
+        display: none !important;
+    }
+
+    .navigation-controls--btn_toc {
+        order: 0;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 6px !important;
+        flex-shrink: 0;
+    }
+
+    .library-name--link {
+        order: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 40px !important;
+        margin: 0 4px !important;
+        font-size: 15px !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .library-name--link::before {
+        width: 28px !important;
+        height: 28px !important;
+        flex-shrink: 0;
+    }
+
+    .library-version {
+        order: 2;
+        background-color: transparent !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+        flex-shrink: 0;
+    }
+
+    .navigation-controls {
+        order: 3;
+        background-color: transparent !important;
+        flex-grow: 0 !important;
+        flex-shrink: 0;
+        width: auto !important;
+        margin-left: 0 !important;
+        padding: 0 !important;
+        gap: 4px !important;
+        position: static !important;
+    }
+
+    .navigation-controls--btn_search {
+        order: 1;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 6px !important;
+    }
+
+    .omnia-header__menu-icon {
+        order: 2;
+    }
+
+    .omnia-topnav__menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 95;
+        background-color: var(--color-background-nav, #27282C);
+        border-top: 1px solid #FFFFFF1A;
+        box-shadow: 0 12px 32px #00000059;
+        max-height: 0;
+        overflow: hidden;
+        padding: 0 12px;
+        transition: max-height 0.2s ease-out, padding 0.2s ease-out;
+    }
+
+    :root.theme-dark .omnia-topnav__menu {
+        background-color: var(--color-background-nav-dt, #323237);
+    }
+
+    .omnia-header__menu-button:checked ~ .omnia-topnav__menu {
+        max-height: 320px;
+        padding: 8px 12px 12px;
+    }
+
+    .omnia-topnav__menu .navigation-controls--btn_theme {
+        width: 100% !important;
+        height: 40px !important;
+        justify-content: flex-start !important;
+        padding: 8px 12px 8px 36px !important;
+        background-position: 10px 50% !important;
+        background-size: 20px 20px !important;
+        border-radius: 6px !important;
+        font-family: var(--default-font-family) !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        line-height: 20px !important;
+        color: #FFFFFFE6 !important;
+        text-align: left !important;
+    }
+
+    .omnia-topnav__menu .navigation-controls--btn_theme:hover,
+    .omnia-topnav__menu .navigation-controls--btn_theme:active {
+        background-color: #FFFFFF14 !important;
+        color: #ffffff !important;
+    }
+
+    /* Anchor mobile modules/TOC drawer to the left with slide-in & retraction transitions */
+    .dropdown--list_toc-list {
+        display: block !important;
+        position: fixed !important;
+        left: 0 !important;
+        right: auto !important;
+        top: 0 !important;
+        height: 100dvh !important;
+        width: min(320px, 85vw) !important;
+        min-width: 0 !important;
+        max-width: min(320px, 85vw) !important;
+        z-index: 110 !important;
+        transform: translateX(-100%) !important;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.25s;
+    }
+
+    .dropdown--list_toc-list.dropdown--list_expanded {
+        transform: translateX(0) !important;
+        visibility: visible;
+        pointer-events: auto;
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0s;
+    }
+
+    .dropdown--list_toc-list + .dropdown--overlay {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 105 !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    }
+
+    .dropdown--list_toc-list.dropdown--list_expanded + .dropdown--overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.25s ease, visibility 0s linear 0s;
+    }
+
+    .dropdown--list_toc-list .dropdown--header {
+        height: 56px;
+    }
 }
