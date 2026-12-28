@@ -1,4 +1,4 @@
-name: "Omnia Docs"
+name: "Omnia Documentation"
 author: "ESN Cyprus"
 description: "Build and deploy Zensical docs from GitHub Wikis with optional PHPDoc, Dokka, Kover, and PHPUnit coverage integration."
 
